@@ -1,0 +1,26 @@
+# Zero trust na rede do cluster: por padrão nada entra nos Pods do namespace;
+# depois liberamos só o necessário. (Obs.: o CNI padrão do kind não aplica
+# NetworkPolicy; em EKS/Calico/Cilium ela é aplicada.)
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-ingress
+  namespace: lab
+spec:
+  podSelector: {}
+  policyTypes: ["Ingress"]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-http-lab-app
+  namespace: lab
+spec:
+  podSelector:
+    matchLabels:
+      app: lab-app
+  policyTypes: ["Ingress"]
+  ingress:
+    - ports:
+        - protocol: TCP
+          port: 8000

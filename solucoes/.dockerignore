@@ -1,0 +1,17 @@
+.git
+.github
+.gitignore
+**/__pycache__
+**/*.pyc
+.venv
+.pytest_cache
+*.db
+.env
+*.tfstate*
+terraform/
+k8s/
+docs/
+solucoes/
+scripts/
+README.md
+Dockerfile

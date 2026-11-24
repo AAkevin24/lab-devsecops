@@ -1,0 +1,13 @@
+# Exemplo de backend remoto (renomeie para backend.tf quando usar AWS real).
+# O bucket do state deve existir ANTES e ter: versionamento, criptografia,
+# bloqueio de acesso público e acesso restrito via IAM.
+terraform {
+  backend "s3" {
+    bucket       = "SEU-BUCKET-DE-STATE"
+    key          = "lab-devsecops/dev/terraform.tfstate"
+    region       = "us-east-1"
+    encrypt      = true
+    use_lockfile = true # lock nativo no S3 (Terraform >= 1.10)
+    # dynamodb_table = "terraform-locks"  # forma antiga (deprecated)
+  }
+}

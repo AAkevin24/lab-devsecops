@@ -1,0 +1,54 @@
+# Workflow REUTILIZÁVEL (Módulo 8): um pipeline padrão que vários repositórios chamam.
+# Fica num repositório central, ex.: minha-org/pipelines/.github/workflows/reusable-python-ci.yml
+name: Reusable Python CI
+
+on:
+  workflow_call:
+    inputs:
+      python-version:
+        description: Versão do Python
+        type: string
+        default: "3.12"
+      app-dir:
+        description: Diretório da aplicação
+        type: string
+        default: app
+      fail-on-severity:
+        description: Severidades que quebram o build
+        type: string
+        default: CRITICAL,HIGH
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ inputs.python-version }}
+      - run: pip install -r ${{ inputs.app-dir }}/requirements.txt pytest
+      - run: pytest -v ${{ inputs.app-dir }}
+
+  sast:
+    runs-on: ubuntu-24.04
+    container:
+      image: semgrep/semgrep
+    steps:
+      - uses: actions/checkout@v4
+      - run: semgrep scan --config p/python --error ${{ inputs.app-dir }}
+
+  sca:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: fs
+          scan-ref: ${{ inputs.app-dir }}
+          scanners: vuln
+          severity: ${{ inputs.fail-on-severity }}
+          ignore-unfixed: true
+          exit-code: "1"

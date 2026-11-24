@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: lab-app
+  namespace: lab
+spec:
+  type: ClusterIP
+  selector:
+    app: lab-app        # CORREÇÃO 6: precisa bater com o label dos Pods
+  ports:
+    - port: 80
+      targetPort: 8000  # CORREÇÃO 7: porta em que o gunicorn escuta

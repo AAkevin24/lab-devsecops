@@ -1,0 +1,17 @@
+# Exemplo de repositório CONSUMIDOR: o pipeline inteiro vira poucas linhas.
+name: CI (padrão da empresa)
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    # Em outro repositório: uses: minha-org/pipelines/.github/workflows/reusable-python-ci.yml@v1
+    uses: ./.github/workflows/reusable-python-ci.yml
+    with:
+      python-version: "3.12"
+      app-dir: app
