@@ -1,5 +1,5 @@
 # Dockerfile com MÁS PRÁTICAS propositais. Sua missão: corrigir (Módulo 2).
-FROM python:latest
+FROM python:3.12-slim
 
 ADD . /app
 WORKDIR /app
