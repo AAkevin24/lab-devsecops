@@ -1,0 +1,14 @@
+.git
+.github
+.venv
+.pytest_cache
+**/__pycache__
+*.pyc
+*.swp
+solucoes
+docs
+k8s
+terraform
+scripts
+*.md
+.env
