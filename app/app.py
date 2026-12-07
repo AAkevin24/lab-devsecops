@@ -15,7 +15,7 @@ if not SECRET_KEY:
     raise RuntimeError("ERRO FATAL: variável de ambiente SECRET_KEY não definida")
 
 # Chave de API "esquecida" no código (vulnerabilidade proposital)
-PAYMENT_API_KEY = "9f3c2a7e5b1d4f8a6c0e2b4d6f8a1c3e"
+PAYMENT_API_KEY = os.environ.get("PAYMENT_API_KEY")
 
 DB_PATH = os.environ.get("DB_PATH", "/tmp/app.db")
 
@@ -53,13 +53,10 @@ def health():
 def users():
     name = request.args.get("name", "")
     conn = get_db()
-    # SQL injection proposital: entrada do usuário concatenada na query
-    query = f"SELECT id, name, email FROM users WHERE name = '{name}'"
-    rows = conn.execute(query).fetchall()
+    rows = conn.execute("SELECT id, name, email FROM users WHERE name = ?", (name,)).fetchall()
     conn.close()
     return jsonify([dict(r) for r in rows])
 
 
 if __name__ == "__main__":
-    # debug=True em produção expõe o console interativo do Werkzeug (RCE)
-    app.run(host="0.0.0.0", port=5000, debug=True)
+    app.run(host="0.0.0.0", port=5000, debug=False)  # nosemgrep: python.flask.security.audit.app-run-param-config.avoid_app_run_with_bad_host -- roda em container, precisa escutar em todas as interfaces
