@@ -9,6 +9,9 @@ RUN apt-get update
 RUN apt-get install -y curl vim wget net-tools
 RUN pip install -r app/requirements.txt
 
+RUN useradd --create-home --uid 10001 --shell /usr/sbin/nologin appuser
+USER appuser
+
 EXPOSE 5000
 
-CMD ["python", "app/app.py"]
+CMD ["gunicorn", "--bind", "0.0.0.0:5000", "--workers", "2", "--chdir", "app", "app:app"]
